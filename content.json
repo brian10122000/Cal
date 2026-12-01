@@ -7,5 +7,16 @@
     "musique": "musique/noel.mp3",
     "verrouillage": true
   },
-  "jours": {}
+  "jours": {
+    "1": {
+      "titre": "Tu et splendide 🥰🥰❤️❤️💍💍",
+      "message": "1 er jours de ton calendrier❤️❤️🥰🥰💍\nJe voulais te dire que pour moi il y a pas mieux que toi sur terre tes une femme incroyable ne change jamais ma vie 🥰🥰❤️❤️💍💍\n\nPour ton premier jours je te réserve 1 soirée massage quand tu veut ou tu veut cest toi qui décide mon amour de ma vie ❤️❤️🥰🥰💍💍",
+      "medias": [
+        {
+          "type": "photo",
+          "src": "media/j1-1796123913261-0.jpg"
+        }
+      ]
+    }
+  }
 }
