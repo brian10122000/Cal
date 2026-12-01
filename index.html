@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendrier de l’Avent</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root { --nuit:#0f1b33; --nuit2:#1b2a4d; --baie:#b3203a; --baie2:#d13a55; --or:#f2c36b; --creme:#fff6e5; --sapin:#1f6b4a; }
+  * { box-sizing:border-box; margin:0; }
+  body { font-family:"Fraunces",Georgia,serif; color:var(--creme); min-height:100vh;
+    background:radial-gradient(ellipse at top,var(--nuit2),var(--nuit) 70%) fixed; padding:24px 16px 90px; overflow-x:hidden; }
+  #neige { position:fixed; inset:0; pointer-events:none; z-index:0; }
+  header,main { position:relative; z-index:1; max-width:760px; margin:0 auto; }
+  header { text-align:center; padding:24px 0 28px; }
+  h1 { font-size:clamp(2rem,8vw,3.4rem); color:var(--or); line-height:1.1; }
+  header p { margin-top:10px; font-style:italic; opacity:.85; }
+  .grille { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  @media (min-width:560px){ .grille { grid-template-columns:repeat(4,1fr); gap:16px; } }
+  .case { position:relative; aspect-ratio:1; perspective:700px; border:0; background:none; padding:0; cursor:pointer; font:inherit; color:inherit; }
+  .case:focus-visible { outline:3px solid var(--or); outline-offset:3px; border-radius:14px; }
+  .porte { position:relative; width:100%; height:100%; display:grid; place-items:center; border-radius:14px;
+    background:linear-gradient(145deg,var(--baie2),var(--baie)); border:2px solid var(--or); box-shadow:0 6px 18px rgba(0,0,0,.35);
+    font-size:clamp(1.6rem,7vw,2.4rem); font-weight:700; transform-origin:left center; transition:transform .6s ease; }
+  .case:nth-child(3n+2) .porte { background:linear-gradient(145deg,#2a8660,var(--sapin)); }
+  .case:nth-child(5n) .porte { background:linear-gradient(145deg,#2c3f72,#1c2c55); }
+  .case:hover:not(.verrou) .porte { transform:rotateY(-18deg); }
+  .case.ouverte .porte { transform:rotateY(-70deg); opacity:.55; }
+  .case.ouverte::after { content:"♥"; position:absolute; inset:0; display:grid; place-items:center; color:var(--or); font-size:1.6rem; z-index:-1; }
+  .case.verrou .porte { filter:saturate(.35) brightness(.7); cursor:not-allowed; }
+  .case.verrou .porte::after { content:"🔒"; position:absolute; bottom:6px; right:8px; font-size:.9rem; }
+  .case.rempli .porte::before { content:"●"; position:absolute; top:6px; right:9px; font-size:.7rem; color:var(--or); }
+  .case.secousse .porte { animation:secoue .4s; }
+  @keyframes secoue { 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+  #fond { position:fixed; inset:0; z-index:20; display:none; place-items:center; padding:16px; background:rgba(5,10,25,.8); overflow-y:auto; }
+  #fond.on { display:grid; }
+  .carte { width:min(480px,100%); background:var(--creme); color:#3a2326; border-radius:18px; padding:22px; border:3px solid var(--or); box-shadow:0 20px 50px rgba(0,0,0,.5); animation:apparait .35s ease; margin:auto; }
+  @keyframes apparait { from{transform:scale(.85) rotate(-2deg);opacity:0} }
+  .carte .num { color:var(--baie); font-weight:700; font-size:.95rem; }
+  .carte h2 { font-size:1.6rem; margin:2px 0 12px; color:var(--baie); }
+  .carte img,.carte video { width:100%; border-radius:10px; margin-bottom:12px; display:block; background:#000; }
+  .carte p { font-size:1.15rem; line-height:1.55; white-space:pre-line; }
+  .carte input[type=text],.carte textarea { width:100%; font:inherit; font-size:1rem; padding:10px; border:2px solid #e3cfa8; border-radius:10px; background:#fff; color:#3a2326; margin:8px 0; }
+  .carte label.coche { display:flex; gap:8px; align-items:center; margin:10px 0; }
+  .fermer,.sec,.ajout { display:block; width:100%; margin-top:12px; padding:12px; border:0; border-radius:10px; background:var(--baie); color:var(--creme); font:inherit; font-weight:700; cursor:pointer; text-align:center; }
+  .sec { background:#e8dcc3; color:#3a2326; }
+  .ajout { background:var(--sapin); }
+  .rang { display:flex; gap:10px; } .rang > * { flex:1; }
+  .meds { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:8px 0; }
+  .thumb { position:relative; aspect-ratio:1; border-radius:8px; overflow:hidden; background:#000; }
+  .thumb img,.thumb video { width:100%; height:100%; object-fit:cover; margin:0; border-radius:0; }
+  .thumb button { position:absolute; top:4px; right:4px; width:26px; height:26px; border-radius:50%; border:0; background:var(--baie); color:#fff; font-size:1rem; cursor:pointer; }
+  .statut { margin-top:10px; font-size:.95rem; min-height:1.2em; }
+  .aide { font-size:.9rem; opacity:.8; margin:6px 0; line-height:1.4; }
+
+  #accueil { position:fixed; inset:0; z-index:10; display:grid; place-items:center; text-align:center; padding:24px; background:radial-gradient(ellipse at center,var(--nuit2),var(--nuit)); }
+  #accueil h2 { font-size:clamp(1.8rem,7vw,2.8rem); color:var(--or); margin-bottom:8px; }
+  #accueil p { margin-bottom:26px; font-style:italic; opacity:.9; }
+  #accueil button { padding:16px 30px; border:2px solid var(--or); border-radius:999px; background:var(--baie); color:var(--creme); font:inherit; font-size:1.15rem; font-weight:700; cursor:pointer; }
+  #accueil.cache { display:none; }
+  #son { position:fixed; right:14px; bottom:14px; z-index:6; width:48px; height:48px; border-radius:50%; border:2px solid var(--or); background:var(--nuit2); color:var(--creme); font-size:1.3rem; cursor:pointer; }
+  #barre { position:fixed; left:0; right:0; top:0; z-index:8; display:none; gap:8px; align-items:center; padding:8px 12px; background:var(--or); color:#3a2326; font-weight:700; font-size:.9rem; }
+  #barre.on { display:flex; } #barre span { flex:1; }
+  #barre button { border:0; border-radius:8px; padding:6px 10px; font:inherit; cursor:pointer; background:#3a2326; color:var(--creme); }
+  body.admin { padding-top:60px; }
+  @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important;} }
+</style>
+</head>
+<body>
+<canvas id="neige"></canvas>
+<div id="barre"><span>✏️ Mode édition : clique sur une case</span><button id="reglages">⚙️ Réglages</button><button id="quitter">Quitter</button></div>
+<div id="accueil"><div><h2 id="accueilTitre"></h2><p>Un petit cadeau t’attend chaque jour…</p><button id="ouvrir">Ouvrir mon calendrier 🎁</button></div></div>
+<header><h1 id="titre"></h1><p id="sousTitre"></p></header>
+<main><div class="grille" id="grille"></div></main>
+<div id="fond"><div class="carte" id="carte"></div></div>
+<button id="son" aria-label="Musique">🔊</button>
+<audio id="musique" loop preload="auto"></audio>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const audio = $("musique"), fond = $("fond"), carte = $("carte");
+  const DEFAUT = { config:{ titre:"Notre calendrier de l’Avent", sousTitre:"24 petites surprises rien que pour toi", prenom:"mon amour", annee:2026, musique:"musique/noel.mp3", verrouillage:true }, jours:{} };
+  let DATA = DEFAUT, sha = null, admin = null;
+  const locales = {}; // aperçus locaux des fichiers tout juste envoyés
+  const url = (s) => locales[s] || s;
+
+  // ---------- GitHub (mode édition uniquement) ----------
+  async function gh(path, method, body) {
+    const r = await fetch("https://api.github.com/repos/" + admin.repo + "/contents/" + path, {
+      method: method || "GET",
+      headers: { Authorization: "Bearer " + admin.token, Accept: "application/vnd.github+json" },
+      body: body ? JSON.stringify(body) : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(r.status === 401 ? "Token refusé" : (j.message || r.status)); e.status = r.status; throw e; }
+    return j;
+  }
+  const b64texte = (s) => btoa(unescape(encodeURIComponent(s)));
+  const lireTexte = (b) => decodeURIComponent(escape(atob(b.replace(/\n/g, ""))));
+  const fichierB64 = (f) => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result.split(",")[1]); r.onerror = ko; r.readAsDataURL(f); });
+  async function photoB64(f) {
+    const bmp = await createImageBitmap(f), k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.85));
+    return fichierB64(blob);
+  }
+  async function enregistrer(msg) {
+    const corps = () => ({ message: msg, content: b64texte(JSON.stringify(DATA, null, 2)), sha: sha || undefined });
+    try { sha = (await gh("content.json", "PUT", corps())).content.sha; }
+    catch (e) {
+      if (e.status !== 409 && e.status !== 422) throw e;
+      sha = (await gh("content.json")).sha; sha = (await gh("content.json", "PUT", corps())).content.sha;
+    }
+  }
+
+  // ---------- Affichage ----------
+  const disponible = (j) => admin || !DATA.config.verrouillage || new Date() >= new Date(DATA.config.annee, 11, j);
+  let ouvertes = [];
+  try { ouvertes = JSON.parse(localStorage.getItem("avent-" + DATA.config.annee) || "[]"); } catch (e) {}
+
+  function rendre() {
+    const c = DATA.config;
+    document.title = c.titre; $("titre").textContent = c.titre; $("sousTitre").textContent = c.sousTitre;
+    $("accueilTitre").textContent = "Bonjour " + c.prenom + " ❤️";
+    if (!audio.getAttribute("src") || audio.dataset.m !== c.musique) { audio.src = c.musique; audio.dataset.m = c.musique; }
+    const g = $("grille"); g.innerHTML = "";
+    for (let j = 1; j <= 24; j++) {
+      const d = DATA.jours[j] || {}, plein = d.titre || d.message || (d.medias && d.medias.length);
+      const b = document.createElement("button");
+      b.className = "case" + (!admin && ouvertes.includes(j) ? " ouverte" : "") + (disponible(j) ? "" : " verrou") + (admin && plein ? " rempli" : "");
+      b.innerHTML = '<span class="porte">' + j + "</span>"; b.setAttribute("aria-label", "Case " + j);
+      b.onclick = () => {
+        if (admin) return editeur(j);
+        if (!disponible(j)) { b.classList.add("secousse"); setTimeout(() => b.classList.remove("secousse"), 400); return; }
+        if (!ouvertes.includes(j)) { ouvertes.push(j); try { localStorage.setItem("avent-" + c.annee, JSON.stringify(ouvertes)); } catch (e) {} }
+        b.classList.add("ouverte"); montrer(j);
+      };
+      g.appendChild(b);
+    }
+  }
+  function media(m) {
+    const e = document.createElement(m.type === "video" ? "video" : "img");
+    e.src = url(m.preview || m.src); if (m.type === "video") { e.controls = true; e.playsInline = true; } else e.alt = "";
+    return e;
+  }
+  function montrer(j) {
+    const d = DATA.jours[j] || {}, ms = d.medias || [];
+    carte.innerHTML = '<div class="num">Jour ' + j + "</div><h2></h2><div id='m'></div><p></p><button class='fermer'>Fermer</button>";
+    carte.querySelector("h2").textContent = d.titre || "Une surprise pour toi";
+    ms.forEach((m) => carte.querySelector("#m").appendChild(media(m)));
+    carte.querySelector("p").textContent = d.message || (ms.length ? "" : "Une surprise arrive très bientôt… 🎁");
+    carte.querySelector(".fermer").onclick = fermer; fond.classList.add("on");
+  }
+  function fermer() { fond.classList.remove("on"); carte.querySelectorAll("video").forEach((v) => v.pause()); carte.innerHTML = ""; }
+  fond.onclick = (e) => { if (e.target === fond && !admin) fermer(); };
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") fermer(); });
+
+  // ---------- Éditeur ----------
+  function editeur(j) {
+    const d = DATA.jours[j] || {};
+    const brouillon = { medias: (d.medias || []).map((m) => ({ ...m })) };
+    carte.innerHTML = '<div class="num">Jour ' + j + '</div><input type="text" id="eT" placeholder="Titre (facultatif)"><textarea id="eM" rows="4" placeholder="Ton petit mot doux…"></textarea><div class="meds" id="eMed"></div><label class="ajout">📷 Ajouter photos / vidéos<input id="eF" type="file" accept="image/*,video/*" multiple hidden></label><div class="rang"><button class="fermer" id="eS">Enregistrer</button><button class="sec" id="eX">Annuler</button></div><div class="statut" id="eSt"></div>';
+    $("eT").value = d.titre || ""; $("eM").value = d.message || "";
+    const liste = () => {
+      const z = $("eMed"); z.innerHTML = "";
+      brouillon.medias.forEach((m, i) => {
+        const t = document.createElement("div"); t.className = "thumb"; t.appendChild(media(m));
+        const x = document.createElement("button"); x.textContent = "×"; x.onclick = () => { brouillon.medias.splice(i, 1); liste(); };
+        t.appendChild(x); z.appendChild(t);
+      });
+    };
+    liste();
+    $("eF").onchange = (e) => {
+      [...e.target.files].forEach((f) => {
+        if (f.size > 25e6 && f.type.startsWith("video")) { $("eSt").textContent = "Vidéo trop lourde (max 25 Mo) : " + f.name; return; }
+        brouillon.medias.push({ type: f.type.startsWith("video") ? "video" : "photo", file: f, preview: URL.createObjectURL(f) });
+      });
+      liste();
+    };
+    $("eX").onclick = fermer;
+    $("eS").onclick = async () => {
+      const st = $("eSt"); $("eS").disabled = true;
+      try {
+        const sortie = [], n = brouillon.medias.length;
+        for (let i = 0; i < n; i++) {
+          const m = brouillon.medias[i];
+          if (!m.file) { sortie.push({ type: m.type, src: m.src }); continue; }
+          st.textContent = "Envoi du fichier " + (i + 1) + "/" + n + "…";
+          const ext = m.type === "photo" ? "jpg" : (m.file.name.split(".").pop() || "mp4").toLowerCase();
+          const chemin = "media/j" + j + "-" + Date.now() + "-" + i + "." + ext;
+          await gh(chemin, "PUT", { message: "Média jour " + j, content: m.type === "photo" ? await photoB64(m.file) : await fichierB64(m.file) });
+          locales[chemin] = m.preview; sortie.push({ type: m.type, src: chemin });
+        }
+        st.textContent = "Enregistrement…";
+        DATA.jours[j] = { titre: $("eT").value.trim(), message: $("eM").value.trim(), medias: sortie };
+        await enregistrer("Jour " + j);
+        rendre(); fermer(); alert("✅ Enregistré ! Elle le verra d’ici 1 minute environ.");
+      } catch (e) { st.textContent = "Erreur : " + e.message; $("eS").disabled = false; }
+    };
+    fond.classList.add("on");
+  }
+
+  function reglages() {
+    const c = DATA.config;
+    carte.innerHTML = '<h2>Réglages</h2><input type="text" id="rT"><input type="text" id="rS"><input type="text" id="rP"><label class="coche"><input type="checkbox" id="rV"> Une case s’ouvre seulement le bon jour</label><label class="ajout">🎵 Changer la musique (mp3)<input id="rM" type="file" accept="audio/*" hidden></label><div class="aide" id="rN"></div><div class="rang"><button class="fermer" id="rS2">Enregistrer</button><button class="sec" id="rX">Annuler</button></div><button class="sec" id="rD">Me déconnecter</button><div class="statut" id="rSt"></div>';
+    $("rT").value = c.titre; $("rS").value = c.sousTitre; $("rP").value = c.prenom; $("rV").checked = c.verrouillage;
+    $("rT").placeholder = "Titre"; $("rS").placeholder = "Sous-titre"; $("rP").placeholder = "Prénom / surnom";
+    $("rM").onchange = (e) => { $("rN").textContent = e.target.files[0] ? "Nouvelle musique : " + e.target.files[0].name : ""; };
+    $("rX").onclick = fermer;
+    $("rD").onclick = () => { localStorage.removeItem("avent-admin"); location.hash = ""; location.reload(); };
+    $("rS2").onclick = async () => {
+      const st = $("rSt"); $("rS2").disabled = true;
+      try {
+        const f = $("rM").files[0];
+        if (f) {
+          if (f.size > 25e6) throw new Error("Musique trop lourde (max 25 Mo)");
+          st.textContent = "Envoi de la musique…";
+          const chemin = "musique/noel-" + Date.now() + ".mp3";
+          await gh(chemin, "PUT", { message: "Musique", content: await fichierB64(f) }); c.musique = chemin;
+        }
+        c.titre = $("rT").value; c.sousTitre = $("rS").value; c.prenom = $("rP").value; c.verrouillage = $("rV").checked;
+        st.textContent = "Enregistrement…"; await enregistrer("Réglages"); rendre(); fermer();
+      } catch (e) { st.textContent = "Erreur : " + e.message; $("rS2").disabled = false; }
+    };
+    fond.classList.add("on");
+  }
+
+  function connexion() {
+    let repo = "";
+    if (location.hostname.endsWith("github.io")) repo = location.hostname.split(".")[0] + "/" + (location.pathname.split("/")[1] || "");
+    carte.innerHTML = '<h2>Connexion (une seule fois)</h2><p class="aide">Colle ici ton token GitHub. Il reste uniquement dans ce navigateur.</p><input type="text" id="cR" placeholder="pseudo/depot"><input type="text" id="cT" placeholder="Token GitHub (github_pat_…)"><button class="fermer" id="cOk">Se connecter</button><div class="statut" id="cSt"></div>';
+    $("cR").value = repo;
+    $("cOk").onclick = async () => {
+      admin = { repo: $("cR").value.trim(), token: $("cT").value.trim() };
+      try { await gh("content.json").catch((e) => { if (e.status !== 404) throw e; }); localStorage.setItem("avent-admin", JSON.stringify(admin)); location.reload(); }
+      catch (e) { $("cSt").textContent = "Erreur : " + e.message + " (vérifie le dépôt et le token)"; admin = null; }
+    };
+    fond.classList.add("on");
+  }
+
+  // ---------- Musique ----------
+  const son = $("son"), maj = () => (son.textContent = audio.paused ? "🔇" : "🔊");
+  audio.addEventListener("play", maj); audio.addEventListener("pause", maj);
+  son.onclick = () => (audio.paused ? audio.play() : audio.pause());
+  $("ouvrir").onclick = () => { audio.play().catch(() => {}); $("accueil").classList.add("cache"); };
+
+  // ---------- Démarrage ----------
+  (async function () {
+    try { admin = JSON.parse(localStorage.getItem("avent-admin")); } catch (e) {}
+    const veutAdmin = location.hash === "#admin";
+    if (veutAdmin) {
+      $("accueil").classList.add("cache"); document.body.classList.add("admin");
+      if (!admin) { rendre(); return connexion(); }
+      $("barre").classList.add("on");
+      $("reglages").onclick = reglages; $("quitter").onclick = () => { location.hash = ""; location.reload(); };
+      try { const f = await gh("content.json"); sha = f.sha; DATA = JSON.parse(lireTexte(f.content)); }
+      catch (e) { if (e.status !== 404) alert("Connexion impossible : " + e.message); }
+    } else {
+      admin = null;
+      try { DATA = await (await fetch("content.json?t=" + Date.now())).json(); } catch (e) {}
+      audio.play().then(() => $("accueil").classList.add("cache")).catch(() => {});
+    }
+    DATA.config = Object.assign({}, DEFAUT.config, DATA.config); DATA.jours = DATA.jours || {};
+    try { ouvertes = JSON.parse(localStorage.getItem("avent-" + DATA.config.annee) || "[]"); } catch (e) {}
+    rendre();
+  })();
+
+  // ---------- Neige ----------
+  const cv = $("neige"), ctx = cv.getContext("2d"), fl = [];
+  const taille = () => { cv.width = innerWidth; cv.height = innerHeight; };
+  addEventListener("resize", taille); taille();
+  for (let i = 0; i < 70; i++) fl.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1 + Math.random() * 3, v: .4 + Math.random(), d: Math.random() * 6 });
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) (function boucle() {
+    ctx.clearRect(0, 0, cv.width, cv.height); ctx.fillStyle = "rgba(255,255,255,.8)";
+    fl.forEach((f) => { f.y += f.v; f.d += .02; f.x += Math.sin(f.d) * .4; if (f.y > cv.height) { f.y = -5; f.x = Math.random() * cv.width; } ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); });
+    requestAnimationFrame(boucle);
+  })();
+})();
+</script>
+</body>
+</html>

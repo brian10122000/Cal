@@ -1,0 +1,11 @@
+{
+  "config": {
+    "titre": "Notre calendrier de l’Avent",
+    "sousTitre": "24 petites surprises rien que pour toi",
+    "prenom": "mon amour",
+    "annee": 2026,
+    "musique": "musique/noel.mp3",
+    "verrouillage": true
+  },
+  "jours": {}
+}
